@@ -4,39 +4,34 @@ import Security
 import UniformTypeIdentifiers
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, UIDocumentPickerDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate {
   private var pendingPick: FlutterResult?
 
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let channel = FlutterMethodChannel(
-        name: "course_helper/assistant", binaryMessenger: controller.binaryMessenger)
-      channel.setMethodCallHandler { [weak self] call, reply in
-        guard let self = self else {
-          reply(FlutterError(code: "unavailable", message: nil, details: nil))
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let channel = FlutterMethodChannel(
+      name: "course_helper/assistant",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    channel.setMethodCallHandler { [weak self] call, reply in
+      guard let self = self else {
+        reply(FlutterError(code: "unavailable", message: nil, details: nil))
+        return
+      }
+      switch call.method {
+      case "pick":
+        self.pick(reply)
+      case "read":
+        self.readKey(reply)
+      case "write":
+        guard let value = call.arguments as? String else {
+          reply(FlutterError(code: "invalid", message: nil, details: nil))
           return
         }
-        switch call.method {
-        case "pick":
-          self.pick(reply)
-        case "read":
-          self.readKey(reply)
-        case "write":
-          guard let value = call.arguments as? String else {
-            reply(FlutterError(code: "invalid", message: nil, details: nil))
-            return
-          }
-          self.writeKey(value, reply)
-        default:
-          reply(FlutterMethodNotImplemented)
-        }
+        self.writeKey(value, reply)
+      default:
+        reply(FlutterMethodNotImplemented)
       }
     }
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   private var keyQuery: [String: Any] {
@@ -88,7 +83,11 @@ import UniformTypeIdentifiers
   }
 
   private func pick(_ reply: @escaping FlutterResult) {
-    guard pendingPick == nil, let presenter = window?.rootViewController,
+    let scene = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .first { $0.activationState == .foregroundActive }
+    let root = scene?.windows.first { $0.isKeyWindow }?.rootViewController
+    guard pendingPick == nil, let presenter = root,
           presenter.presentedViewController == nil else {
       reply(FlutterError(code: "busy", message: nil, details: nil))
       return
