@@ -1,0 +1,14 @@
+// Use the same Android/Kotlin toolchain as settings.gradle.kts when building
+// transitive Flutter plugins. This affects build scripts only, never app runtime dependencies.
+gradle.beforeProject { project ->
+    if (project.rootProject.name == 'android' && project.parent != null && project.name != 'app') {
+        project.buildscript.repositories {
+            google()
+            mavenCentral()
+        }
+        project.buildscript.configurations.named('classpath') {
+            resolutionStrategy.force 'com.android.tools.build:gradle:8.11.1',
+                'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20'
+        }
+    }
+}
