@@ -18,4 +18,6 @@ Android 1.2.9 的应用内更新检查仍指向上游，请以本仓库的 Relea
 
 ## iOS
 
-此版本的正式安装包仅面向 Android。原工程中的 iOS 配置尚未接入 AI 密钥和课表文件选择。请勿将 Android 的后台运行能力视为 iOS 已支持的功能。
+[iOS 构建与安装说明](docs/iOS.md) · [GitHub Actions 构建记录](https://github.com/18751776273/course-helper-ai/actions/workflows/ios.yml)
+
+主分支提供 iOS 15+ 实验性适配，支持系统钥匙串和 CSV 文件选择。课堂监听需要亮屏并保持前台，进入后台后会停止。构建生成未签名 IPA，需要自行签名才能在 iPhone 上安装。尚未通过真机验证。
