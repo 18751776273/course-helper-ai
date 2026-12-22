@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import '../models/user.dart';
 import 'answer_source.dart';
 import 'deepseek.dart';
@@ -51,6 +52,7 @@ class AnswerMonitor extends ChangeNotifier {
   AnswerEntry? _entry;
   int _failures = 0;
   SendPort? _host;
+  AppLifecycleListener? _iosLifecycle;
   bool _serviceRequested = false;
   final _finished = <String>{};
 
@@ -98,6 +100,8 @@ class AnswerMonitor extends ChangeNotifier {
     _active = false;
     _epoch++;
     _health?.cancel();
+    _iosLifecycle?.dispose();
+    _iosLifecycle = null;
     _retry?.cancel();
     _interrupt(reason);
     _listener?.close();
@@ -125,6 +129,12 @@ class AnswerMonitor extends ChangeNotifier {
     _lesson = '';
     _presentation = '';
     _failures = 0;
+    if (useService && Platform.isIOS) {
+      _iosLifecycle = AppLifecycleListener(onPause: () {
+        if (_valid(epoch)) stop('iOS 已切到后台，返回后请重新开始监听');
+      });
+      _log('iOS 监听期间请保持应用在前台并保持亮屏');
+    }
     _state('正在查找课堂');
     _health = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!_valid(epoch) || !source.enabled) {

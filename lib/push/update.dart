@@ -9,8 +9,8 @@ import '../utils/storage.dart';
 class Update {
   static const _skipVersionKey = 'skip_version';
 
-  static const _latestReleaseUrl = 'https://api.github.com/repos/AneryCoft/course_helper/releases/latest';
-  static const _latestReleasePageUrl = 'https://github.com/AneryCoft/course_helper/releases/latest';
+  static const _latestReleaseUrl = 'https://api.github.com/repos/18751776273/course-helper-ai/releases/latest';
+  static const _latestReleasePageUrl = 'https://github.com/18751776273/course-helper-ai/releases/latest';
 
   static Future<void> checkUpdate({bool ignoreSkip = false}) async {
     try {

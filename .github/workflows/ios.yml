@@ -1,0 +1,47 @@
+name: iOS unsigned build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        with:
+          flutter-version: '3.41.8'
+          channel: stable
+          cache: true
+      - name: Check toolchain and dependencies
+        run: |
+          xcodebuild -version
+          flutter --version
+          pod --version
+          flutter pub get
+      - name: Build for iPhone without signing
+        run: flutter build ios --release --no-codesign
+      - name: Package and check unsigned IPA
+        run: |
+          set -eu
+          app=build/ios/iphoneos/Runner.app
+          test -x "$app/Runner"
+          plutil -lint "$app/Info.plist"
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+          mkdir Payload
+          ditto "$app" Payload/Runner.app
+          zip -qry CourseHelper-AI-iOS-unsigned.ipa Payload
+          unzip -tq CourseHelper-AI-iOS-unsigned.ipa
+          shasum -a 256 CourseHelper-AI-iOS-unsigned.ipa > CourseHelper-AI-iOS-unsigned.ipa.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: iOS-unsigned
+          path: CourseHelper-AI-iOS-unsigned.ipa*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

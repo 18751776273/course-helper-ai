@@ -58,6 +58,7 @@ class LessonService {
 
   // Ordinary presentation mode still owns its own presentation websocket.
   static void start() {
+    if (!Platform.isAndroid) return;
     _enqueue(() => _start(monitor: false));
   }
 
@@ -70,6 +71,7 @@ class LessonService {
       });
 
   static void stop() {
+    if (!Platform.isAndroid) return;
     _enqueue(_stop);
   }
 
